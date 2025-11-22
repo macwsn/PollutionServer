@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/Introduction-to-Erlang-and-Elixir.iml" filepath="$PROJECT_DIR$/Introduction-to-Erlang-and-Elixir.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Pollution.iml" filepath="$PROJECT_DIR$/Pollution.iml" />
+    </modules>
+  </component>
+</project>

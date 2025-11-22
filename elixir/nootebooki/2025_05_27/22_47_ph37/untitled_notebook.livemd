@@ -1,0 +1,98 @@
+# Untitled notebook
+
+## Section
+
+```elixir
+("C:\\Users\\Dell\\Documents\\GitHub\\Introduction-to-Erlang-and-Elixir\\erlang\\pollution\\_build\\default\\lib\\pollution\\ebin")
+|>Code.append_path()
+```
+
+```elixir
+Application.start(:pollution)
+```
+
+```elixir
+Application.stop(:pollution)
+```
+
+```elixir
+defmodule Parse do
+  def parseline(linestring) do
+    [datetime, type, value, id, name, cords] = linestring |> String.split(";")
+    %{:name => name,
+    :value => value |> String.to_float(),
+    :type => type,
+    :cords => cords  |> String.split(",") |> Enum.map(&String.to_float()/1) |> List.to_tuple(),
+    :id => id |> String.to_integer(),
+    :datetime => {datetime
+    |> String.slice(0..9)
+    |> String.split("-")
+    |> Enum.map(&String.to_integer()/1)
+    |> List.to_tuple(),
+    datetime
+    |> String.split("Z")
+    |> hd
+    |> String.slice(11..24)
+    |> String.replace(".",":")
+    |> String.split(":")
+    |> Enum.map(&String.to_integer()/1)
+    |> List.to_tuple()
+    }
+    }
+  end
+end
+File.read!("C:\\Users\\Dell\\Desktop\\pollution_50k.csv\\AirlyData-ALL-50k.csv")
+|> String.split("\n")
+|> hd
+|> Parse.parseline()
+
+# File.read!("C:\\Users\\Dell\\Desktop\\pollution_50k.csv\\AirlyData-ALL-50k.csv")
+# |> String.trim()
+# |> String.split("\n")
+# |> Enum.map(&Parse.parseline/1)
+# |> Enum.map(& &1.id) # id
+# |> Enum.uniq()
+# |> length()
+
+```
+
+```elixir
+z = File.read!("C:\\Users\\Dell\\Desktop\\pollution_50k.csv\\AirlyData-ALL-50k.csv")
+|> String.trim()
+|> String.split("\n")
+|> Enum.map(&Parse.parseline/1)
+```
+
+```elixir
+time =
+  :timer.tc(fn ->
+    Enum.map(z, fn %{id: id, datetime: datetime, type: type, value: value} ->
+      :pollution_gen_server.add_value(id, datetime, type, value)
+    end)
+  end)
+  |> elem(0)  # wyciągnięcie czasu (w mikrosekundach)
+
+IO.puts("Czas wykonania: #{time} µs")
+
+```
+
+```elixir
+time =
+  :timer.tc(fn ->
+  Enum.map(z, fn %{name: name, cords: coords} ->
+  :pollution_gen_server.add_station(name, coords)
+    end)
+  end)
+  |> elem(0)  # wyciągnięcie czasu (w mikrosekundach)
+
+IO.puts("Czas wykonania: #{time} µs")
+```
+
+```elixir
+time =
+  :timer.tc(fn ->
+  :pollution_gen_server.get_station_min("9910 Polska, Kraków, Studencka", "PM10")
+    end)
+  |> elem(0)
+IO.puts("Czas wykonania: #{time} µs")
+```
